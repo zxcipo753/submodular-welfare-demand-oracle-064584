@@ -1,0 +1,593 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.06in,top=1in,bottom=1.04in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A 0.64584-Approximation for Monotone Submodular Welfare Maximization with Demand Oracles},pdfauthor={Qian Peng and Peiwei Wu}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\LP}{\mathrm{LP}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\loss}{\mathcal{L}}
+\newcommand{\cost}{\mathcal{B}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\emp}{\varnothing}
+\newcommand{\given}{\,\middle|\,}
+\setlength{\emergencystretch}{1.3em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\title{A 0.64584-Approximation for Monotone Submodular\\
+Welfare Maximization with Demand Oracles}
+\author{Qian Peng\thanks{Corresponding author: \texttt{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a randomized polynomial-time algorithm for monotone submodular welfare maximization with rational demand queries. Its expected welfare is at least \(0.64584\) times the optimum of the configuration linear program, improving the \(0.64443\) guarantee of Wu and Liu. Given a feasible fractional solution, our rounding retains at least \(0.64585\) of its value. One group of bidders draws three backup configurations. The other can receive goods through a reserve lottery, even when a single bidder in the first group has claimed the good. We control the dependence between claims and lottery weights by comparing the expected loss of a bidder under two laws for its rivals. A reduction to prefixes of each good's priority order leaves a three-variable inequality, certified by directed integer arithmetic.
+\end{abstract}
+
+\section{Introduction}
+
+A configuration linear program can prescribe a distribution of bundles for each bidder while respecting the supply of each good in expectation. Sampling the bundles independently preserves the prescribed value before conflicts are resolved. The difficulty is to exploit the unclaimed goods without counting their value twice. A bidder who has already received one good may have little use for another, even if each is valuable on its own.
+
+Let \(J\) be a set of \(p\) goods and let \(n\) bidders have nonnegative monotone submodular valuations on \(2^J\). An allocation consists of pairwise disjoint bundles, and welfare is the sum of their values. Write \(f_i\) for bidder \(i\)'s valuation after subtracting its value at \(\emp\). This preserves demand and submodularity. Adding the same nonnegative constant back to achieved and optimal welfare preserves any lower guarantee with factor at most one. Submodularity means
+\[
+ f(A)+f(B)\ge f(A\cup B)+f(A\cap B).
+\]
+Taking \(A=C\cup\{j\}\), \(C\subseteq B\) and \(j\notin B\) shows that the marginal value of \(j\) decreases weakly as its predecessor set grows.
+
+A configuration solution specifies a distribution \(y_i\) on \(2^J\), including the empty bundle, for each bidder. Write \(x_{ij}=\Pr_{S\sim y_i}(j\in S)\) and \(\Phi(y)=\sum_i\E_{S\sim y_i}f_i(S)\). The relaxation is
+\[
+ \LP=\max_y\left\{\Phi(y)
+       \ \middle|\ \sum_i x_{ij}\le 1\ \text{for every }j\right\}.
+\]
+Point masses realize every integral allocation, so the integral optimum satisfies \(\OPT\le\LP\).
+
+\begin{theorem}[Configuration rounding]\label{thm:round}
+For every feasible \(y\), there is a random feasible allocation of expected welfare at least \(\rho\Phi(y)\), where \(\rho=0.64585\). Once the item priorities have been computed, the rule samples at most four configurations per bidder. In particular, \(\OPT\ge\rho\LP\).
+\end{theorem}
+
+\begin{theorem}[Demand queries]\label{thm:demand}
+Suppose the valuations are rational with a known polynomial bit bound. Given only oracles returning a utility-maximizing bundle at nonnegative rational prices, a randomized polynomial-time algorithm attains expected welfare at least \(0.64584\,\LP\). It tolerates arbitrary demand ties and can approach \(\rho\) to any inverse-polynomial accuracy.
+\end{theorem}
+
+\paragraph{Comparison with earlier work.}
+Dobzinski and Schapira~\cite{DS} obtained the factor \(1-1/e\) with demand queries. Feige and Vondr\'ak~\cite{FOCS,FV} proved that configuration rounding beats this factor by an absolute constant. Their extended manuscript~\cite[Theorem B.4]{FVext} gives the explicit general guarantee \(1-1/e+0.00007\approx0.63219\). The \(0.645\) bound in \cite[Theorem 3.1]{FV} concerns balanced fractional solutions in the many-bidder limit. Wu and Liu~\cite[Theorem 1.1]{WL} obtained \(0.64443\) for general instances by taking the best of three allocations, including one that bids on additional goods from a second sample at their residual marginal values. Theorem~\ref{thm:demand} raises the general guarantee by \(0.00141\). Theorem~\ref{thm:round} bounds the integrality gap \(\LP/\OPT\) by \(1/\rho\) when \(\OPT>0\).
+
+\paragraph{Why let a sole claimant lose?}
+Consider bidders indexed by residues modulo \(n\) and goods indexed by points of \((\mathbb Z/n\mathbb Z)^n\). Bidder \(i\) counts the lines parallel to axis \(i\) hit by its bundle. Each line contributes a monotone submodular indicator. Its configuration fixes coordinate \(i\) at a uniform residue, so all item marginals are \(1/n\) and every line is hit. An integral allocation also achieves full value by assigning each point to the sum of its coordinates modulo \(n\).
+
+Independent assignment by marginals hits a given line with probability \(1-(1-1/n)^n\). Now sample primary configurations independently, choose uniformly among primary claimants, and allow any further allocation of goods with no primary claims. On an \(i\)-line each rival claims either the entire line or none of it. With no rival, \(i\) wins its chosen point. With any rival, no point remains for later rounds. Thus for \(C\sim\mathrm{Bin}(n-1,1/n)\) the hit probability is again
+\[
+ \E\frac{1}{1+C}=\int_0^1(1-1/n+t/n)^{n-1}\dd t
+ =1-(1-1/n)^n\longrightarrow 1-1/e .
+\]
+This example limits those rules on the prescribed solution. Our reserve can reach a point claimed by a single rival.
+
+\subsection*{Proof Overview}
+We order bidders for each good by its expected marginal contribution conditional on a claim.
+A random partition gives one group priority and three backup draws. We cap its winning probabilities, leaving room for the second group to receive goods through a reserve. A rival can both block the reserve and dilute a bidder's share. To separate these effects we study the value lost when goods are removed. Supermodularity of this loss lets us replace the rival's mutually exclusive roles by independent ones with adjusted probabilities. We then obtain four contributions to expected welfare. Summing over prefixes of the priority order lets a gain for an earlier bidder compensate for a loss further down the list. Only the prefix mass, largest marginal and sum of squared marginals enter the final bounds. An integer calculation certifies the resulting inequality. Finally, demand queries supply a short list of configurations and lower estimates for their marginal contributions.
+
+\section{Supporting weights and the allocation rule}\label{sec:rule}
+
+Add one bidder with zero valuation and marginals equal to the slack in each column. To sample its configuration, take all items whose slack exceeds a single uniform draw on \([0,1]\). Thus every column sums to one. We discard the auxiliary bidder's winnings.
+
+Fix an order of the goods. For \(j\in S\), let \(a_{ij}(S)\) be the marginal value of \(j\) to \(i\) following its predecessors in \(S\), or any nonnegative lower estimate of that marginal. Put \(a_{ij}(S)=0\) for \(j\notin S\). Restriction to \(B\subseteq S\) shrinks the predecessor sets, so telescoping on \(B\) gives
+\[
+ f_i(B)\ge\sum_{j\in B}a_{ij}(S).
+\]
+For exact marginals there is equality at \(B=S\). Define
+\[
+ w_{ij}=\E_{S\sim y_i}\left[a_{ij}(S)\given j\in S\right]
+ \quad\text{if }x_{ij}>0,\qquad w_{ij}=0\quad\text{otherwise}.
+\]
+For each item order bidders by decreasing \(w_{ij}\), breaking ties in a fixed way. We will prove a lower bound of \(\rho\sum_{ij}x_{ij}w_{ij}\), which equals \(\rho\Phi(y)\) for exact marginals.
+
+Set
+\[
+ h=\frac{14}{25},\qquad \ell=\frac{11}{25},\qquad
+ s=\frac{9}{50},\qquad \tau=e^{-h}.
+\]
+Independently give each bidder type \(H\) with probability \(h\) and type \(L\) with probability \(\ell\). Everyone draws one primary configuration. Each \(H\) bidder draws three more configurations, called backups \(1,2,3\). Conditional on the types, all draws are independent, with law \(y_i\) for bidder \(i\).
+
+A bidder claims an item in a round if its draw for that round contains the item. The \emph{reserve} for \(j\) chooses among all type \(L\) bidders with weights \(x_{ij}\). A zero total weight leaves the item unassigned. Use one lottery per good, independently conditional on the types and draws. The two columns of outcomes in Table~\ref{tab:rule} are mutually exclusive branches. All ranks refer to the item's fixed order.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}ll ll@{}}
+\toprule
+\multicolumn{2}{@{}l}{Primary claims} & \multicolumn{2}{l}{Recipient by branch probability}\\
+\cmidrule(lr){1-2}\cmidrule(l){3-4}
+\(H\) & \(L\) & \(1-s\) & \(s\)\\
+\midrule
+At least two & Any & First \(H\) claimant & Second \(H\) claimant\\
+One & At least one & Sole \(H\) claimant & First \(L\) claimant\\
+One & None & Sole \(H\) claimant & Reserve\\
+None & At least one & First \(L\) claimant & First \(L\) claimant\\
+None & None & Uniform backup claimant & Reserve\\
+\bottomrule
+\end{tabular}
+\caption{The backup branch uses the earliest nonempty backup round for the item. If all three are empty, that branch leaves the item unassigned.}\label{tab:rule}
+\end{table}
+
+Each item has at most one recipient, proving feasibility. The two reserve rows explain the choice of a common threshold in the analysis below. In either row there is no primary \(L\) claim and there is at most one primary \(H\) claim.
+
+\section{Three comparisons for random sets}\label{sec:comparisons}
+
+Fix one bidder with normalized monotone submodular valuation \(f\). We use the Lov\'asz extension~\cite{Lovasz} for both the bidder's value and its loss under removals.
+
+\begin{lemma}[Common thresholds]\label{lem:threshold}
+For \(g(\emp)=0\) and a nonnegative vector \(p\), write
+\[
+ G(p)=\int_0^\infty g(\{j:p_j\ge t\})\dd t.
+\]
+If \(B\) is a random set with marginals \(p\), then \(\E g(B)\ge G(p)\) for submodular \(g\), with the reverse inequality for supermodular \(g\). One uniform threshold on \([0,1]\) attains equality. For supermodular \(g\), \(G(p+q)\ge G(p)+G(q)\) on the entire nonnegative orthant.
+\end{lemma}
+\begin{proof}
+Order the coordinates by decreasing \(p_j\) and take successive marginal contributions of \(g\) in that order. Their sum on any subset is at most its value for submodular \(g\), by diminishing returns. The dot product of the marginals with \(p\) equals \(G(p)\), since the sums telescope on threshold sets. Taking expectations proves the assertion. The argument also applies with a fixed outside set \(C\) by using \(g(C\cup B)-g(C)\).
+
+For supermodular \(g\) the subset inequalities reverse. Each permutation gives a linear form dominating \(G\) by integration, and the sorted permutation attains equality. The minimum of these linear forms is superadditive, since each form at \(p+q\) is at least \(G(p)+G(q)\). For increasing \(g\), \(G\) is increasing by its definition.
+\end{proof}
+
+\subsection{The two roles of a rival}
+
+Consider the set \(A\) a bidder would receive in the absence of one rival. Suppose the rival can only remove items. Its two possible roles are mutually exclusive, but it will be convenient to allow both roles to operate independently. The cost of the overlap must then be accounted for.
+
+\begin{lemma}[Independent roles]\label{lem:roles}
+Let \(a_j,b_j\) be the unconditional probabilities of removing \(j\in A\) through the first and second roles, respectively. In a replacement experiment, let the separate removal sets \(X,Y\) be generated by independent common thresholds with marginals \(a,c\). If the combined removals contain \(X\cup Y\) and \((1-a_j)c_j\ge b_j\) for each \(j\), the replacement weakly decreases expected value.
+\end{lemma}
+\begin{proof}
+The loss \(g(D)=f(A)-f(A\setminus D)\), \(D\subseteq A\), is increasing and supermodular by complementation and negation. In the original experiment the loss is the sum of the losses from the two roles, with an empty removal set for the inactive role. Lemma~\ref{lem:threshold} bounds its expectation above by \(G(a)+G(b)\). Under replacement, independence gives intersection marginals \(ac\), with vector products taken coordinatewise. Hence
+\[
+\begin{aligned}
+ \E g(X\cup Y)&\ge G(a)+G(c)-\E g(X\cap Y)\\
+ &\ge G(a)+G(c)-G(ac)\\
+ &\ge G(a)+G((1-a)c)\ge G(a)+G(b).
+\end{aligned}
+\]
+The penultimate step uses \(c=ac+(1-a)c\). Additional removals can only increase the loss. This proof allows arbitrary dependence across items in the original roles.
+\end{proof}
+
+\subsection{Independent receipts from the reserve}
+
+A reserve winner need not have claimed the item. The next comparison relates independent receipts to supports from a fresh configuration.
+
+\begin{lemma}\label{lem:independent}
+Let \(y\) be a configuration distribution with marginals \(x_j\) and conditional weights \(w_j\) as in Section~\ref{sec:rule}. Suppose \(B\) includes items independently, each with probability at least \(1-\exp(-x_jd_j)\), where \(d_j\ge0\). Then
+\begin{equation}\label{eq:ind}
+ \E f(B)\ge\sum_j x_j w_j(1-e^{-d_j}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+By monotonicity take equality in the probabilities. For each \(S\) with \(y(S)>0\), mark every \(j\in S\) with probability \(1-\exp(-y(S)d_j)\), independently over pairs \((S,j)\). The union has the required law, since the miss probabilities multiply to \(\exp(-x_jd_j)\). Holding the other configurations' marks fixed, use Lemma~\ref{lem:threshold} to replace the marks within \(S\) by a common threshold. Repeating with fresh independent thresholds can only decrease expected union value.
+
+Equivalently, give each \(S\) an independent exponential time \(T_S\) of rate \(y(S)\) and mark \(j\in S\) when \(T_S\le d_j\). Keep only marks of the earliest configuration. The density that \(S\) is earliest at time \(t\) is \(y(S)e^{-t}\), since the rates sum to one. Monotonicity and the support bound give
+\[
+ \E f(B)\ge\sum_S y(S)\sum_{j\in S}a_j(S)\int_0^{d_j}e^{-t}\dd t,
+\]
+which is \eqref{eq:ind}. The exponential times are used only in the proof.
+\end{proof}
+
+\section{Four contributions to expected welfare}\label{sec:scores}
+
+For a fixed item suppress its index and number bidders in its priority order. Put
+\[
+\begin{aligned}
+ t_i&=\frac{hx_i}{1-hx_i}, & b_i&=\frac{\ell x_i}{1-hx_i},&
+ T_I&=\sum_{i\in I}t_i,\\
+ P_I&=\prod_{i\in I}(1-hx_i),&
+ R_I&=\prod_{i\in I}(1-x_i),&
+ D_I&=\frac{R_I}{P_I}=\prod_{i\in I}(1-b_i).
+\end{aligned}
+\]
+Subscripts \(<i,-i,*\) denote earlier bidders, all rivals of \(i\), and all bidders, respectively. In \(I\) the probabilities of zero and one primary \(H\) claims are \(P_I\) and \(P_IT_I\). Write \([u]_+=\max(u,0)\).
+
+We derive four nonnegative scores \(A_i,B_i,C_i,F_i\) for this item. Each includes the probability of its bidder type and vanishes at \(x_i=0\). Summed over items and bidders, \(w_i(A_i+B_i+C_i+F_i)\) will lower bound expected welfare. The comparisons below can be made separately for each bidder because the objective is additive across bidders.
+
+\subsection{Type \(H\) and the first successful round}
+
+An \(H\) claimant is first or second among primary \(H\) claimants exactly when zero or one earlier such claims occur. The primary score is therefore
+\begin{equation}\label{eq:A}
+ A_i=x_i hP_{<i}(1-s+sT_{<i}).
+\end{equation}
+To see how much backup value can be added, fix types and draws across all goods. Group a bidder's potential receipts by the first round in which it claimed the item, beginning at round zero. A repeat claim cannot win in a later round. The groups use disjoint item lotteries. In each group replace receipts by a common threshold with the same conditional marginals, independently across groups. Conditioning successively on the other groups and applying Lemma~\ref{lem:threshold} gives a lower bound.
+
+Every conditional winning probability is at most \(1-s\), since \(s<1/2\). Each threshold group is thus empty with probability at least \(s\). Count the group's support from its draw only when all preceding groups are empty. At most one nonempty group contributes, so monotonicity and the support bound justify this charge. Independence gives group \(k\) a multiplier of at least \(s^k\), including multiplier one in \eqref{eq:A}.
+
+The resulting backup score is
+\begin{equation}\label{eq:B}
+\begin{aligned}
+ B_i&=x_i h(1-s)R_*\sum_{k=1}^3 s^k(1-x_i)^{k-1}I_{ik},\\
+ I_{ik}&=\int_0^1\prod_{r\ne i}
+ \bigl(\ell+h(1-x_r)^{k-1}(1-x_r u)\bigr)\dd u .
+\end{aligned}
+\end{equation}
+Indeed, \(R_*\) excludes all primary claims, independently of types, and \(i\) must miss its own first \(k-1\) backups. A rival of type \(L\) makes no backup claims. A rival of type \(H\) must miss all previous backups, and in the current round contributes \(1-u\) if it claims and \(1\) otherwise. With \(c\) current rivals, integration gives \(\int_0^1(1-u)^c\dd u=1/(1+c)\), exactly the uniform contest probability. Conditional on containing the item, the current draw has expected support \(w_i\), independently of previous draws and rivals.
+
+\subsection{Type \(L\) and the roles of other bidders}
+
+Fix a type \(L\) bidder \(i\) and its primary set \(S\). Given the types and draws, use independent uniform random variables across items to realize this bidder's receipts at their conditional probabilities. This reproduces its joint law. For \(j\in S\), an earlier primary \(L\) claim rules out receipt. Otherwise the probabilities are \(1,s,0\) according as there are zero, one, or at least two primary \(H\) claims. For \(j\notin S\), receipt requires no primary \(L\) claims and at most one primary \(H\) claim. In that case its probability is \(s x_{ij}/D\), where \(D\) without a subscript is the total type \(L\) marginal mass on \(j\), including \(i\). We need only consider \(x_{ij}>0\).
+
+Replace one rival \(r\) at a time, fixing \(S\), all other rivals and the receipt uniforms. Use two new independent uniforms for \(r\), also independent between rivals. For \(y=x_{rj}\), use the same pair across all items with the following thresholds.
+\begin{itemize}
+\item The first uniform gives a primary \(H\) claim below \(hy\).
+\item The second gives a primary \(L\) claim below \(\ell y/(1-hy)\) and includes mass \(y\) in \(D\) below \(\ell/(1-hy)\).
+\end{itemize}
+The mass threshold is at most one and contains the claim event. Both roles may now operate. Relative to the receipts without \(r\), an \(H\) claim can only remove an item. Its removal probability \(a_j\) is either \(0\) or \(hy\). The original \(L\) removal probability \(b_j'\) is \(0,\ell y\) or \(\ell\). Indeed, a denominator increase alone may remove a reserve receipt, and an \(L\) claim is at least as adverse. Under replacement this probability becomes \(c_j=b_j'/(1-hy)\). Thus \((1-a_j)c_j\ge b_j'\). Each separate removal event is an initial interval of its uniform, and simultaneous action cannot undo a removal. Lemma~\ref{lem:roles} now justifies every replacement, including when previous rivals have already been replaced.
+
+\subsection{A common quantile for the number of claims}
+
+Condition on the second uniforms and the receipt uniforms. Receipts decrease with the number of \(H\) claims per item. Generate these counts using one independent uniform \(U\), taking the increasing quantile of each item's count distribution. This preserves each count law and makes receipt events initial intervals of \(U\). Lemma~\ref{lem:threshold} thus gives a lower bound even when the count distributions differ. In particular zero and one claims have probabilities \(P_{-i}\) and \(P_{-i}T_{-i}\).
+
+The quantile construction is the same for every fixed vector of receipt uniforms. Average again over those independent uniforms. For \(U>\tau\), cap the receipt probabilities on \(S\) at \(s\), retaining the same uniforms. Conditional on \(U\) and the second uniforms, replace the primary receipts by a common threshold independent of reserve receipts, using Lemma~\ref{lem:threshold} once more. When \(U>\tau\) all primary receipts are now absent with probability at least \(1-s\).
+
+Always count the support of primary receipts. Count reserve value only if \(U>\tau\) and the primary receipts are empty. Monotonicity justifies this lower bound in both cases. The absence of earlier \(L\) claims has probability \(D_{<i}\), independently of \(U\). On that event the primary probability contributes \(s\) up to the quantile for at most one \(H\) claim, plus \(1-s\) up to the smaller of \(\tau\) and the zero-claim quantile. Averaging over \(S\) yields
+\begin{equation}\label{eq:C}
+ C_i=x_i\ell D_{<i}\bigl((1-s)\min(P_{-i},\tau)
+                 +sP_{-i}(1+T_{-i})\bigr).
+\end{equation}
+
+\subsection{The random reserve denominator}
+
+Conditional on \(U\), the second uniforms and \(S\), eligible items outside \(S\) have independent reserve lotteries. For such an item with \(x_i>0\) put
+\[
+ d_j=\frac{s}{D-sx_i/2},
+\]
+and put \(d_j=0\) otherwise. The probability \(u=sx_i/D\le s\) satisfies \(u\ge1-\exp(-x_i d_j)\), since
+\[
+ -\log(1-u)=\sum_{k\ge1}\frac{u^k}{k}
+ \ge\sum_{k\ge1}\frac{u^k}{2^{k-1}}=\frac{u}{1-u/2}.
+\]
+We can therefore use Lemma~\ref{lem:independent} with the original configuration distribution of \(i\).
+
+Conditional on no rival \(L\) claim for the item, a rival of marginal \(y<1\) contributes its mass to \(D\) with probability
+\[
+ \frac{\ell(1-y)/(1-hy)}{1-\ell y/(1-hy)}=\ell .
+\]
+Indeed the numerator is the length of the interval between the two thresholds of the second uniform, and different rivals' second uniforms are independent. A rival with \(y=1\) would force \(x_i=0\). The bidder's own mass is always present, so the conditional mean of \(D-sx_i/2\) is
+\[
+ \mu=x_i+\ell(1-x_i)-sx_i/2=\ell+(h-s/2)x_i.
+\]
+
+The curvature of \(F(t)=1-e^{-s/t}\) for \(t>0\), with \(F(0)=1\), changes at \(s/2\), since
+\[
+ F''(t)=s e^{-s/t}(2t-s)/t^4 .
+\]
+Its tangent at \(\mu\ge s\) lies below \(F\) on \([s/2,\infty)\). At zero the tangent equals \(1-(1-s/\mu)e^{-s/\mu}\le1\). On \([0,s/2]\) concavity puts \(F\) above the chord joining its endpoints and hence above the tangent there as well. Taking the expectation of this affine lower bound yields
+\[
+ \E\bigl[F(D-sx_i/2)\mid\text{no rival \(L\) claim}\bigr]\ge
+ g(x_i),\qquad g(x)=1-\exp\left(-\frac{s}{\ell+(h-s/2)x}\right).
+\]
+In particular \(g\) is decreasing and convex on \([0,1]\).
+
+The independent requirements \(j\notin S\), no rival \(L\) claim, and
+\(\tau<U\le P_{-i}(1+T_{-i})\) have probabilities \(1-x_i\), \(D_{-i}\) and
+\([P_{-i}(1+T_{-i})-\tau]_+\). In \eqref{eq:ind} the support comes from a fresh configuration, so the factor \(1-x_i\) remains separate. Conditional on the variables defining eligibility, the independent primary threshold makes the primary set of receipts empty with probability at least \(1-s\) on this interval. Using \((1-x_i)D_{-i}P_{-i}=R_*\) gives the reserve score
+\begin{equation}\label{eq:F}
+ F_i=x_i\ell(1-s)R_*\,g(x_i)
+ \pos{1+T_*-t_i-\frac{\tau(1-hx_i)}{P_*}} .
+\end{equation}
+The four scores now bound the expected welfare of the feasible lotteries in Table~\ref{tab:rule}. The auxiliary laws used for different bidders need not be jointly feasible.
+
+\section{From weights to prefixes}\label{sec:prefix}
+
+Write \(K_i=A_i+B_i+C_i+F_i\) for a fixed item. It suffices to prove, for every prefix \(I\) of its priority order,
+\begin{equation}\label{eq:prefix}
+ \sum_{i\in I} K_i\ge \rho\sum_{i\in I}x_i .
+\end{equation}
+Indeed, multiply the inequality for the first \(i\) bidders by \(w_i-w_{i+1}\ge0\), using zero after the last weight. Summation gives coefficient \(w_i\) on \(K_i-\rho x_i\), including in the presence of ties.
+
+For a prefix of positive mass set
+\[
+ z=\sum_{i\in I}x_i,\quad w=1-z,\quad m=\max_{i\in I}x_i,\quad
+ v=\sum_{i\in I}x_i^2,\qquad (P,R,T)=(P_I,R_I,T_I).
+\]
+The scalar \(w\) is the outside mass, distinct from the indexed weights. We have \(0<m\le z\le1\) and \(m^2\le v\le zm\). Zero mass gives \eqref{eq:prefix} immediately.
+
+\paragraph{Prefixes of mass at most \(1/5\).}
+For \(i\in I\), a union bound gives probabilities at most \(h\sum_{r<i}x_r\) for an earlier \(H\) claim and \(\ell\sum_{r<i}x_r/(1-hz)\) for an earlier \(L\) claim in the comparison law. Also \(P_{-i}\ge1-h=\ell\) and \(\tau\ge\ell\). A union bound over pairs of \(H\) claims gives \(P_{-i}(1+T_{-i})\ge1-h^2/2\). Use just \eqref{eq:A} and \eqref{eq:C}, dropping the second-place contribution in \eqref{eq:A}. Since \(\sum_{i\in I}x_i\sum_{r<i}x_r=(z^2-v)/2\le z^2/2\),
+\[
+ \frac{1}{z}\sum_{i\in I}K_i\ge
+ h(1-s)(1-hz/2)+
+ \ell\bigl((1-s)\ell+s(1-h^2/2)\bigr)
+ \left(1-\frac{\ell z}{2(1-hz)}\right).
+\]
+This decreases with \(z\) and at \(1/5\) equals \(56180149/86718750>\rho\).
+
+\section{Primary contributions on larger prefixes}\label{sec:primary}
+
+For \(z\ge1/5\), retain the exact prefix products as long as possible. The outside bidders have zero primary \(H\) claims with probability at least \(O=1-hw\), and at most one with probability at least \(1-h^2w^2/2\). For \(i\in I\) we consequently have
+\[
+ P_{-i}\ge\frac{PO}{1-hx_i},\qquad
+ P_{-i}(1+T_{-i})\ge
+ \frac{P}{1-hx_i}\bigl(1-h^2w^2/2+O(T-t_i)\bigr).
+\]
+The second inequality counts zero inside rivals with at most one outside, and one inside rival with none outside. Using \(\min(r,\tau)=r-[r-\tau]_+\) on the lower bound for \(P_{-i}\) in \eqref{eq:C}, we obtain
+\[
+\begin{aligned}
+ E&=hw(1-s+sT)+s h^2w^2/2,\\
+ C_i&\ge b_iD_{<i}\bigl(P(1+sT-E)-sPOt_i
+                    -(1-s)[PO-(1-hx_i)\tau]_+\bigr).
+\end{aligned}
+\]
+The factors \(b_iD_{<i}\) telescope to \(1-R/P\) upon summation. The sum of \eqref{eq:A} is \((1-s)(1-P)+s(1-P-PT)=1-P-sPT\), by counting the first two primary \(H\) claimants. Thus
+\begin{equation}\label{eq:primary}
+ \sum_{i\in I}(A_i+C_i)\ge 1-R(1+sT)-(P-R)E-\loss ,
+\end{equation}
+where \(\loss\) must cover the last two deductions in the bound for \(C_i\), including their factors \(b_iD_{<i}\).
+
+Set
+\[
+ d=1-hm,\qquad u=h^2v/2+h^3m^3/3,\qquad q=\exp(-u-h^2w^2/2).
+\]
+Keeping the first three terms in the series for \(\log(1-hx_i)\) and using \(\sum_{i\in I}x_i^3\ge m^3\) gives \(P\le e^{-hz-u}\). Retain this cubic estimate for \(P\) and apply the quadratic estimate to \(\log O\). Since \(z+w=1\), this gives \(PO\le\tau q\). Now \(x_i\le m\) implies
+\[
+ [PO-(1-hx_i)\tau]_+
+ \le\tau[hx_i-(1-q)]_+\le\tau x_i[h-(1-q)/m]_+ .
+\]
+With \(b_i\le\ell x_i/d\), \(t_i\le hx_i/d\) and \(D_{<i}\le1\), summing the two deductions gives the valid choice
+\begin{equation}\label{eq:loss}
+ \loss=\frac{\ell v}{d}\left(
+ \frac{s\tau qh}{d}+(1-s)\tau[h-(1-q)/m]_+\right).
+\end{equation}
+
+\section{Backup and reserve contributions}\label{sec:extra}
+
+The two remaining scores both contain \(R_*\). By a union bound on outside claims, \(R_*\ge(1-w)R=zR\). Set
+\[
+ a=\frac{h^2(v+w^2)}{2(1-h\max(m,w))},\qquad
+ b=\frac{1-\tau}{h},\qquad \theta=\frac vz.
+\]
+The full column has squared mass at most \(v+w^2\) and maximum at most \(\max(m,w)\). Summing the logarithm series tail with \(1/k\le1/2\) for \(k\ge2\) gives
+\(\log(1-y)\ge-y-y^2/(2(1-y))\) for \(0\le y<1\). Consequently
+\[
+ \prod_r(1-hx_rt)\ge e^{-ht-at^2}\quad(0\le t\le1),\qquad
+ P_*\ge\tau e^{-a}.
+\]
+
+\subsection{Keeping the gain from the first backup}
+
+For \(k=1\), omitting bidder \(i\) from the product in \eqref{eq:B} gives the lower bound \(\exp(-ht+hx_it-at^2)\) for the integrand. Thus \(e^r\ge1+r\) yields
+\[
+ I_{i1}\ge\int_0^1 e^{-ht}(1+hx_it-at^2)\dd t
+ \ge b-a/3+h\tau x_i/2,
+\]
+using \(\tau\le e^{-ht}\le1\) on the last two terms. Since \(v+w^2\le z^2+w^2\le1\), we have \(a\le h^2/(2\ell)\), and \(b>h^2/(6\ell)\) gives \(b-a/3>0\).
+
+For the later rounds use
+\[
+ \ell+h(1-x)^{k-1}(1-xt)\ge(1-hx)^{k-1}(1-hxt).
+\]
+This follows by iterating
+\(\ell+hAB-(\ell+hA)(\ell+hB)=h\ell(1-A)(1-B)\ge0\) on factors in \([0,1]\). Including \(i\) in the lower product only decreases it. Hence
+\[
+ I_{ik}\ge\tau^{k-1}\int_0^1 e^{-ht}e^{-a(k-1+t^2)}\dd t
+ \ge\tau^{k-1}[b-(k-1+1/3)a]_+ .
+\]
+Here we used \(e^{-r}\ge1-r\), integrated the negative terms with \(e^{-ht}\le1\), and used nonnegativity. With weights \(x_i/z\) on \(I\), the mean of \(x_i\) is \(\theta\). For \(k=1,2,3\), the mean of \((1-x_i)^{k-1}\) is at least \((1-\theta)^{k-1}\), by equality for the first two and nonnegative variance for the third. Substituting in \eqref{eq:B}, including the first-round correction, gives
+\begin{equation}\label{eq:backup}
+\begin{aligned}
+ \sum_{i\in I} B_i&\ge z^2 R\,H_B,\\
+ H_B&=h(1-s)\left(
+ \frac{s h\tau\theta}{2}+
+ \sum_{k=1}^3 s^k\{\tau(1-\theta)\}^{k-1}
+ [b-(k-1+1/3)a]_+\right).
+\end{aligned}
+\end{equation}
+
+\subsection{Averaging the reserve share}
+
+Keeping two terms in the geometric series for the rival odds gives
+\(T_*-t_i\ge h(1-x_i)+h^2(v-x_i^2)\). Using \(\tau/P_*\le e^a\), the expression inside the positive part in \eqref{eq:F} is at least
+\[
+ 1+h(1-x_i)+h^2(v-x_i^2)-e^a(1-hx_i)
+ \ge h+h^2(v-x_i^2)-(e^a-1).
+\]
+Multiply by \(x_i g(x_i)/z\) and sum. Convexity gives
+\(\sum_{i\in I}x_i g(x_i)/z\ge g(\theta)\) by the tangent at \(\theta\).
+For the second term use \(g(x_i)\ge g(m)\) and \(\sum_{i\in I}x_i^3\le mv\). For the negative term use \(g(x_i)\le g(0)\). As the sum of the original scores is nonnegative, we obtain
+\begin{equation}\label{eq:reserve}
+\begin{aligned}
+ \sum_{i\in I} F_i&\ge z^2R\,L_D,\\
+ L_D&=\ell(1-s)\pos{h g(\theta)+h^2v(1-m/z)g(m)-(e^a-1)g(0)} .
+\end{aligned}
+\end{equation}
+
+\section{The three-variable inequality}\label{sec:certificate}
+
+Combining \eqref{eq:primary}, \eqref{eq:backup} and \eqref{eq:reserve}, we obtain \eqref{eq:prefix} provided that
+\begin{equation}\label{eq:target}
+ R\cost+(P-R)E+\loss+\rho z\le1,\qquad
+ \cost=1+sT-z^2(H_B+L_D).
+\end{equation}
+The prefix enters the remaining products and odds through the bounds
+\begin{equation}\label{eq:products}
+\begin{aligned}
+ T&\le hz+\frac{h^2v}{1-hm},\qquad P\le e^{-hz-u},\\
+ R&\le(1-m)\exp\left(m-z-\frac{v-m^2}{2}
+                   -\frac{(v-m^2)^2}{3(z-m)}\right).
+\end{aligned}
+\end{equation}
+The last fraction is zero by convention at \(z=m\), where \(v=m^2\).
+The first inequality uses \(t_i=h x_i+h^2x_i^2/(1-hx_i)\), and the second was proved in Section~\ref{sec:primary}. For the third, remove one maximum coordinate and retain three terms of the logarithm series on the rest. If \(z>m\), Cauchy--Schwarz gives
+\[
+ (v-m^2)^2=\left(\sum_{\mathrm{rest}}x_i^2\right)^2
+ \le(z-m)\sum_{\mathrm{rest}}x_i^3.
+\]
+At \(m=1\) the product already vanishes.
+
+\subsection*{Certificate and coverage}
+
+The accompanying \texttt{verify.py} proves \eqref{eq:target} using the bounds above on the entire region
+\[
+ 1/5\le z\le1,\qquad 0\le m\le z,\qquad m^2\le v\le zm .
+\]
+On the added face \(m=0\), necessarily \(v=0\), and we extend \(\loss\) by zero. The bracket in \eqref{eq:loss} stays bounded for \(m>0\), so this agrees with the limit. The following details explain how the finite computation covers a continuum of parameters.
+
+\paragraph{Directed arithmetic.}
+An integer \(r\) represents \(r/10^9\). The functions \texttt{down} and \texttt{up} round products outwards by integer division, and \texttt{ratio} rounds a quotient upwards with a positive divisor. The constants \(h,\ell,s,h^2,h^3,s/2,\rho\) are exact at this scale. For \(x\ge0\) the degree \(16\) and \(17\) Taylor polynomials at zero bound \(e^{-x}\) above and below, respectively, by the signs of their remainders. Evaluate them from \(v'=1\) by \(v'\gets1-xv'/k\) in descending \(k\). Each step reverses order, so for the upper estimate round the subtracted quotient down at odd \(k\) and up at even \(k\). Reverse these directions for the lower estimate. The code checks the argument range \([0,2]\) and uses no floating-point arithmetic.
+
+\paragraph{Box bounds.}
+For \((z,m,v)\in[Z,Y]\times[M,N]\times[V,W]\), first impose \(z\ge M\), \(m\le Y\), \(v\ge M^2\) and \(v\le YN\), rounding endpoints outwards. Empty intersections are finished. In what follows use the tightened endpoints. Bound \(w\) above by \(1-Z\) and \(d\) below by \(1-hN\). For \(T\) use \(Y,W,N\) in its upper bound, and then use the upper bounds on \(w,T\) for \(E\). For \(P\) use \(Z\) and the lower estimate on \(u\) from \(V,M\).
+
+The dependence of \(R\) on \(m\) deserves care. In \eqref{eq:products} the factor \((1-m)e^{m+m^2/2}\) has derivative \(-m^2 e^{m+m^2/2}\le0\). We may therefore use \(M\) there. The last exponent deduction is at least
+\[
+ c=\frac{[V-N^2]_+^2}{3(Y-M)}
+\]
+when \(Y>M\), and we use zero otherwise. Since the true \(v\) is at least \(M^2\) as well as \(V\), an upper bound on \(R\) is
+\((1-M)\exp(-(Z-M)-[V-M^2]_+/2-c)\).
+This also explains the two different endpoints for \(m\) in the calculation.
+
+\paragraph{Loss and gains.}
+For \eqref{eq:loss} the upper bound on \(q\) uses the lower bounds on \(u,w\), the latter being \(1-Y\). Use \(N\) in the divisor of \((1-q)/m\) to lower bound the deduction, treating \(N=0\) separately as above. For \eqref{eq:backup} and \eqref{eq:reserve}, use
+\[
+ a\le\frac{h^2(W+(1-Z)^2)}{2(1-h\max(N,1-Z))},
+ \qquad V/Y\le\theta\le\min(1,W/Z),\qquad m/z\le N/Z .
+\]
+In \eqref{eq:backup} use the lower endpoint of \(\theta\) in the first positive correction and the upper endpoint in \(1-\theta\). The sum is evaluated backwards from \(k=3\), multiplying the accumulated tail by \(\tau(1-\theta)\), adding the current positive part and multiplying by \(s\) at each step. In \eqref{eq:reserve} use \([1-N/Z]_+\) for a lower bound on \(1-m/z\). The reciprocal of a lower bound on \(e^{-a}\) bounds \(e^a\) above. For \(g\), \texttt{g\_lo} rounds the denominator up and the argument of \(1-e^{-x}\) down. For the upper bound on \(g(0)\) round \(s/\ell\) up.
+
+\paragraph{Acceptance.}
+Increase \(\cost,E\) to their upper bounds \(\overline{\cost},\overline E\) first, using \(P\ge R\ge0\). The program checks \(\overline{\cost}\ge\overline E\) before inserting upper bounds on \(R,P\). It therefore suffices to check
+\[
+ \overline R(\overline{\cost}-\overline E)+\overline P\,\overline E
+       +\overline{\loss}+\rho Y\le1 .
+\]
+This order avoids treating the negative term \(-RE\) as if its factors had positive coefficients.
+
+The initial box is \([1/5,1]\times[0,1]^2\). For a box that remains undecided, the program selects the largest of the three original widths weighted by \(4,1,2\), respectively. It splits that coordinate at the integer midpoint, checking strict interiority. Both closed children contain the split face and together cover their parent. Exhaustion of the queue certifies the domain, including points between grid endpoints. The run visits \(1{,}115{,}107\) nodes including internal nodes. Acceptance depends on the bounds at the leaves, independently of this count.
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:round}]
+The certificate gives \eqref{eq:target}, hence \eqref{eq:prefix} for \(z\ge1/5\). Section~\ref{sec:prefix} covers the remaining prefixes. Sum with the nonnegative differences of priority weights, then over items. The four contributions give expected welfare at least \(\rho\sum_{ij}x_{ij}w_{ij}\). Exact supports give the stated rounding guarantee. Applied at an LP optimum, the expectation is at most the best integral welfare.
+\end{proof}
+
+\section{Implementation by demand queries}\label{sec:demand}
+
+We prove Theorem~\ref{thm:demand} without assuming an exact LP solver or a value oracle. Let \(n,p\ge1\), since empty instances are immediate. A query to bidder \(i\) returns any set maximizing its valuation less the sum of the nonnegative rational prices of its items. Assume that each original value is a nonnegative rational with numerator and positive denominator at most \(2^B\), for a known \(B\ge1\). Put \(\eps=10^{-6}\) and \(M=\max_i f_i(J)\). If \(M>0\), subtraction of two original values gives \(M\ge2^{-2B}\), and allocating all goods to a maximizing bidder gives \(\LP\ge M\).
+
+\subsection{Estimating marginal values}
+
+To estimate the marginal of \(j\) after \(A\subseteq J\setminus\{j\}\), price the items of \(A\) at zero, all items outside \(A\cup\{j\}\) at \(2^{B+1}\), and \(j\) at a test price. A prohibitively priced item cannot occur in a demand by comparison with the empty bundle. Monotonicity shows that the best utilities with and without \(j\) differ by the desired marginal minus its test price. Thus membership of \(j\) gives a weak lower bound on the marginal, and absence gives a weak upper bound. Either answer at equality preserves the bisection interval.
+
+Bisect \([0,2^B]\) to width at most
+\[
+ \delta=\frac{\eps\,2^{-2B}}{np}
+\]
+and use the lower endpoint. This takes \(O(B+\log(np/\eps))\) queries per marginal. Telescoping along all goods for each bidder and taking the maximum gives a lower estimate \(\widehat M\) with \(M-\widehat M\le p\delta\). If \(M>0\), this error is at most \(\eps M\), so \(\widehat M=0\) certifies that all normalized values vanish. Otherwise \(K=2\widehat M\) satisfies \(M\le K\le2M\). If exact values are available, one may simply use differences.
+
+\subsection{A feasible solution of polynomial support}
+
+Start at common prices \(\lambda^1=0\), with step size and round count
+\[
+ \eta=\frac{\eps K}{pn^2},\qquad T_0=\left\lceil\frac{2pn^2}{\eps^2}\right\rceil .
+\]
+In round \(t\) ask each bidder for a demand \(S_i^t\) at \(\lambda^t\). Let \(c_j^t\) count these demands containing \(j\), and put
+\[
+ \lambda_j^{t+1}=\max\{0,\lambda_j^t+\eta(c_j^t-1)\}.
+\]
+Compare each demand's utility with the average utility of the same bidder under an optimal configuration solution. Summing and using nonnegative prices and feasibility gives
+\[
+ \sum_i f_i(S_i^t)\ge \LP+\sum_j\lambda_j^t(c_j^t-1).
+\]
+Truncation at zero cannot increase the squared norm relative to the untruncated update. Expanding the squares, using \(|c_j^t-1|\le n\), and telescoping gives
+\[
+ 0\le\|\lambda^{T_0+1}\|_2^2
+ \le2\eta\sum_{t,j}\lambda_j^t(c_j^t-1)+T_0\eta^2pn^2.
+\]
+The mean of the round values is therefore at least
+\(\LP-\eta pn^2/2\ge\LP-\eps M\).
+
+A price exceeding \(M\) excludes its item from every demand by comparison with the empty bundle. Since prices rise by at most \(\eta n\) per step, none exceeds \(M+\eta n\). Truncation only increases each coordinate relative to its untruncated update, so summing that update yields
+\[
+ \frac{1}{T_0}\sum_t c_j^t\le1+\frac{M+\eta n}{\eta T_0}
+ \le1+\frac{\eps M}{2K}+\frac{\eps^2}{2pn}\le1+\eps.
+\]
+For each bidder independently use its empirical distribution of demanded sets with probability \(1/(1+\eps)\) and the empty set otherwise. This is feasible by the load bound.
+
+Form the supports of Section~\ref{sec:rule} on these lists using lower marginal estimates. In each round at most \(np\delta\le\eps M\) is lost before mixing with the empty set. Thus
+\[
+ \sum_{ij}x_{ij}w_{ij}\ge
+ \frac{\LP-2\eps M}{1+\eps}\ge
+ \frac{1-2\eps}{1+\eps}\,\LP .
+\]
+All prices are integer multiples of a common step of polynomial bit length, with multipliers at most \(nT_0\). The lists and the dyadic bisection endpoints have polynomial size. Computing the conditional support weights and sorting them takes polynomially many rational operations on polynomially many bits. The slack bidder has at most \(p+1\) distinct configurations by its threshold construction.
+
+\subsection{Finite random bits}
+
+Only the actual lotteries of Section~\ref{sec:rule} must be sampled. Their probabilities are rational of polynomial bit length, since in forming a common denominator by multiplication the bit lengths add. For integer weights of total \(D>1\), draw \(\lceil\log_2 D\rceil\) fair bits and reject integers at least \(D\). Each attempt succeeds with probability at least \(1/2\), and its accepted integer is uniform on \(\{0,\ldots,D-1\}\). Use the deterministic outcome when \(D=1\).
+
+For a worst-case polynomial bound, take \(Q=5(n+1)+2p+1\), which covers one type and at most four configurations per bidder and a categorical draw for each item. Cap each draw at \(\lceil\log_2(Q/\eps)\rceil\) attempts and return the empty allocation on failure. Couple with the uncapped procedure. Conditional on any complete sequence of accepted outcomes, each draw's acceptance time has its original geometric law for the distribution at that step, since the accepted integer is independent of the time. A union bound along that sequence therefore gives conditional success probability at least \(1-\eps\). Nonnegativity and the support guarantee now give expected normalized welfare at least
+\[
+ \rho(1-\eps)\frac{1-2\eps}{1+\eps}\,\LP>0.64584\,\LP
+\]
+for positive \(\LP\), with the zero case immediate. The running time is polynomial in \(n,p,B,1/\eps\) for the stated choice or inverse-polynomial rational accuracies of polynomial bit length. Smaller \(\eps\) gives the accuracy assertion of Theorem~\ref{thm:demand}. \hfill\(\square\)
+
+\appendix
+\section{What the third backup contributes}\label{sec:limits}
+
+To isolate the effect of the number of backups, consider one column with \(n\) equal marginals \(1/n\) and take the full prefix. Replace the upper summation index in \eqref{eq:B} by \(k\), keeping the other scores unchanged. As \(n\to\infty\), the sum of the four scores per unit mass tends to
+\[
+ C^{(k)}=1-e^{-1}+he^{-1}\left[
+ (1-s)\left(b\sum_{r=1}^k s^r\tau^{r-1}+\ell g(0)\right)-s\right].
+\]
+Indeed, \(P_*\to\tau\), \(T_*\to h\) and \(R_*\to e^{-1}\). For the full prefix the outside estimates in Section~\ref{sec:primary} are equalities. The actual two primary deductions lie between zero and \(\loss\to0\), so the primary sum tends to \(1-e^{-1}(1+sh)\). For round \(r\) each rival factor in \eqref{eq:B} equals
+\(1-h(r-1+u)/n+O(n^{-2})\) uniformly in \(u\in[0,1]\) for fixed \(r\). Taking logarithms shows that the product converges uniformly to \(e^{-h(r-1+u)}\), whose integral is \(b\tau^{r-1}\). Finally the positive part in \eqref{eq:F} tends to \(h\). These limits give the formula.
+
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Backup rounds \(k\)&Lower bound on \(C^{(k)}\)&Upper bound on \(C^{(k)}\)\\
+\midrule
+1&0.643277010&0.643277012\\
+2&0.645670905&0.645670907\\
+3&0.645917039&0.645917041\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The enclosures use the same directed exponential estimates as Section~\ref{sec:certificate}. With two backups the scores alone cannot prove the rounding factor at these parameters. With three they leave less than \(0.000068\) above \(\rho\) in this limit. This constrains lower bounds obtained from these scores. It gives no upper bound on actual welfare.
+
+Besides the box calculation, \texttt{verify.py} evaluates these intervals, the grid example at \(n=32\), the short-prefix bound and the scalar allowance for demand implementation. The random-set comparisons, reduction to the three variables, limiting argument and oracle construction are proved analytically.
+
+\clearpage
+\section*{Author Contributions and Use of AI}
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+\begin{thebibliography}{9}
+
+\bibitem{DS}
+Shahar Dobzinski and Michael Schapira.
+\href{https://doi.org/10.1145/1109557.1109675}{An improved approximation algorithm for combinatorial auctions with submodular bidders}.
+In \emph{Proceedings of the Seventeenth Annual ACM--SIAM Symposium on Discrete Algorithms} (SODA), pp.~1064--1073, 2006.
+
+\bibitem{FOCS}
+Uriel Feige and Jan Vondr\'ak.
+\href{https://doi.org/10.1109/FOCS.2006.14}{Approximation algorithms for allocation problems: Improving the factor of \(1-1/e\)}.
+In \emph{47th Annual IEEE Symposium on Foundations of Computer Science} (FOCS), pp.~667--676, 2006.
+
+\bibitem{FVext}
+Uriel Feige and Jan Vondr\'ak.
+\href{https://theory.stanford.edu/~jvondrak/data/submod-improve.pdf}{The submodular welfare problem with demand queries}.
+Extended manuscript, April 17, 2009, Appendix~B.
+
+\bibitem{FV}
+Uriel Feige and Jan Vondr\'ak.
+\href{https://doi.org/10.4086/toc.2010.v006a011}{The submodular welfare problem with demand queries}.
+\emph{Theory of Computing}, 6(11), 247--290, 2010.
+
+\bibitem{Lovasz}
+L\'aszl\'o Lov\'asz.
+\href{https://doi.org/10.1007/978-3-642-68874-4_10}{Submodular functions and convexity}.
+In \emph{Mathematical Programming: The State of the Art}, pp.~235--257. Springer, 1983.
+
+\bibitem{WL}
+Fenghua Wu and Zhengyang Liu.
+An improved algorithm for the submodular welfare problem with demand queries.
+\href{https://arxiv.org/abs/2612.30915}{arXiv:2612.30915}, December 2026.
+
+\end{thebibliography}
+\end{document}
