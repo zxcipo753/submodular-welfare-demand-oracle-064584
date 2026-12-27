@@ -2,12 +2,18 @@
   "title": "A 0.64584-Approximation for Monotone Submodular Welfare Maximization with Demand Oracles",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publication_date": "2026-12-28",
   "creators": [
-    {"name": "Peng, Qian", "orcid": "0009-0009-2486-2485"},
-    {"name": "Wu, Peiwei", "orcid": "0009-0008-3096-1669"}
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
   ],
   "license": "cc-by-4.0",
-  "description": "A randomized polynomial-time algorithm for monotone submodular welfare maximization with rational demand queries achieves expected welfare at least 0.64584 times the configuration LP optimum under a known polynomial bit bound on valuations. The rounding rule combines three backup configurations with a reserve lottery and retains at least 0.64585 of any feasible fractional solution in expectation. A comparison of submodular losses reduces the analysis to priority prefixes and a three-variable inequality certified by directed integer arithmetic."
+  "description": "A randomized polynomial-time algorithm for monotone submodular welfare maximization with rational demand queries achieves expected welfare at least 0.64584 times the configuration LP optimum under a known polynomial bit bound on valuations. The rounding rule combines three backup configurations with a reserve lottery and retains at least 0.64585 of any feasible fractional solution in expectation. A comparison of submodular losses reduces the analysis to priority prefixes and a three-variable inequality certified by directed integer arithmetic.<p>Version 1.0.1 corrects the Theorem 3.2 citation numbering, cleans verification script header comments, and adds a partial Stage-1 Lean 4 formalization companion archive (<code>submodular-welfare-064584-lean4-v101.tar.gz</code>) verifying 188 structural root theorems with zero <code>sorry</code> and standard axioms only; the complete analytic proof remains in the manuscript.</p>"
 }

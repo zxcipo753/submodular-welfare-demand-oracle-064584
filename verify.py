@@ -1,4 +1,4 @@
-"""Integer certificate for PROOF.md. No third-party dependencies."""
+"""Integer certificate for the manuscript. No third-party dependencies."""
 from fractions import Fraction as F
 from functools import lru_cache
 
@@ -139,7 +139,7 @@ def constants():
 
 
 def example():
-    # Hypergrid example in REPORT.md. This check is separate from the proof.
+    # Hypergrid example in the manuscript. This check is separate from the proof.
     from math import comb
     n = 32
     p = F(1, n)
@@ -150,7 +150,7 @@ def example():
 
 
 def limiting_scores():
-    """Independent diagnostic for diffuse columns in REPORT.md."""
+    """Independent diagnostic for diffuse columns in the manuscript."""
     H, L, S = (F(x, U) for x in (h, l, s))
     inv_e = (F(exp_lower(U), U), F(exp_upper(U), U))
     for k in (1, 2, 3):

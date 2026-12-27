@@ -27,7 +27,7 @@ Certified rounding target 0.64585 and demand target 0.64584.
 
 Section 8 explains the directed integer bounds for inequality (11) and the subdivision of the continuous domain. The verifier also checks the short-prefix estimate, the scalar allowance for demand implementation, the grid example at 32 bidders, and the limiting scores in Appendix A. The probability comparisons, the reduction to prefixes, and the oracle algorithm are analytic parts of the proof.
 
-The verifier is self-contained. Its comments refer to the original proof and report. The proof's equation numbers (1)–(12) are preserved in the preprint, and the two examples appear in Section 1 and Appendix A. No external inputs are required.
+The verifier is self-contained. The proof's equation numbers (1)–(12) are preserved in the preprint, and the two examples appear in Section 1 and Appendix A. No external inputs are required.
 
 ## Integrity and build
 
@@ -48,3 +48,7 @@ tectonic main.tex
 Qian Peng and Peiwei Wu. *A 0.64584-Approximation for Monotone Submodular Welfare Maximization with Demand Oracles*. Preprint, December 28, 2026. For the companion software, use [CITATION.cff](CITATION.cff).
 
 Correspondence to Qian Peng at [qianpeng@student.unimelb.edu.au](mailto:qianpeng@student.unimelb.edu.au).
+
+## Lean 4 Companion Archive (`v1.0.1`)
+
+`submodular-welfare-064584-lean4-v101.tar.gz` provides a partial Stage-1 Lean 4 formalization archive covering 188 verified structural root theorems (zero `sorry`, standard axioms only); the complete analytic proof remains in `main.tex` / `main.pdf`.
